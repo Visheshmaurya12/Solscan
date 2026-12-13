@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
 });
 
 
-export function walletScreen() {
+export function WalletScreen() {
   const [address, setAddress] = useState("");
   const [balance, setBalance] = useState<number | null>(null);
   const [tokens, setTokens] = useState<any[]>([]);
