@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
-import { WalletScreen } from "./src/screens/walletscreen";
+import { WalletScreen } from "./src/screens/WalletScreen";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<"wallet" | "swap">("wallet");
@@ -42,27 +42,36 @@ export default function App() {
 const s = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: "#0D0D12",
   },
   screen: {
     flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   tabBar: {
     flexDirection: "row",
+    backgroundColor: "#16161D",
+    borderTopWidth: 1,
+    borderTopColor: "#2A2A35",
+    paddingBottom: 8,
+    paddingTop: 12,
   },
   tab: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: 12,
-  },
-  tabLabel: {
-    color: "#888",
+    gap: 4,
   },
   tabIcon: {
     color: "#6B7280",
-    fontSize: 24,
+    fontSize: 20,
   },
   tabIconActive: {
     color: "#14F195",
+  },
+  tabLabel: {
+    color: "#6B7280",
+    fontSize: 12,
   },
   tabActive: {
     color: "#14F195",
