@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { WalletScreen } from "./src/screens/WalletScreen";
+import { SwapScreen } from "./src/screens/SwapScreen";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<"wallet" | "swap">("wallet");
@@ -9,13 +10,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={s.safeArea}>
-        {activeTab === "wallet" ? (
-          <WalletScreen />
-        ) : (
-          <View style={s.screen}>
-            <Text>Swap</Text>
-          </View>
-        )}
+        {activeTab === "wallet" ? <WalletScreen /> : <SwapScreen />}
         
         <View style={s.tabBar}>
           <TouchableOpacity
@@ -43,11 +38,6 @@ const s = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#0D0D12",
-  },
-  screen: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
   },
   tabBar: {
     flexDirection: "row",
