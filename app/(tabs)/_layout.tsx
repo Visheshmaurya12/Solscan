@@ -40,6 +40,19 @@ export default function TabLayout() {
           ),
         }}
       />
+       <Tabs.Screen
+        name="explore"
+        options={{
+          title: "Explore",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="compass"
+              size={size}
+              color={typeof color === "string" ? color : undefined}
+            />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="settings"
         options={{
