@@ -8,8 +8,9 @@ import {
   StyleSheet,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export function SwapScreen() {
+export default function SwapScreen() {
   const [fromAmount, setFromAmount] = useState("100");
   const [toAmount, setToAmount] = useState("0.2801");
   const [fromToken, setFromToken] = useState("SOL");
@@ -33,7 +34,8 @@ export function SwapScreen() {
 
   
   return (
-    <ScrollView style={s.scroll} contentContainerStyle={s.content}>
+    <SafeAreaView style={s.safeArea} edges={["top"]}>
+      <ScrollView style={s.scroll} contentContainerStyle={s.content}>
       <Text style={s.title}>Swap Tokens</Text>
 
       <View style={s.card}>
@@ -93,11 +95,16 @@ export function SwapScreen() {
       <TouchableOpacity style={s.swapBtn} onPress={handleSwap}>
         <Text style={s.swapBtnText}>Swap</Text>
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#0D0D12",
+  },
   scroll: {
     flex: 1,
     backgroundColor: "#0D0D12",
@@ -105,6 +112,7 @@ const s = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
     paddingTop: 20,
+    paddingBottom: 32,
   },
   title: {
     color: "#FFFFFF",

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -10,26 +11,41 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const RPC = "https://api.mainnet-beta.solana.com";
 
-const rpc = async (method: string, params: any[]) => {
+interface TokenAccount {
+  mint: string;
+  amount: number;
+}
+
+interface TransactionItem {
+  sig: string;
+  time: number | null;
+  ok: boolean;
+}
+
+const rpc = async (method: string, params: unknown[]) => {
   const res = await fetch(RPC, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
+  if (!res.ok) {
+    throw new Error(`RPC request failed (${res.status})`);
+  }
   const json = await res.json();
   if (json.error) throw new Error(json.error.message);
   return json.result;
 };
 
-const getBalance = async (addr: string) => {
+const getBalance = async (addr: string): Promise<number> => {
   const result = await rpc("getBalance", [addr]);
   return result.value / 1_000_000_000;
 };
 
-const getTokens = async (addr: string) => {
+const getTokens = async (addr: string): Promise<TokenAccount[]> => {
   const result = await rpc("getTokenAccountsByOwner", [
     addr,
     { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
@@ -37,17 +53,17 @@ const getTokens = async (addr: string) => {
   ]);
   return (result.value || [])
     .map((account: any) => ({
-      mint: account.account.data.parsed.info.mint,
-      amount: account.account.data.parsed.info.tokenAmount.uiAmount,
+      mint: account.account.data.parsed.info.mint as string,
+      amount: Number(account.account.data.parsed.info.tokenAmount.uiAmount ?? 0),
     }))
-    .filter((token: any) => token.amount > 0);
+    .filter((token: TokenAccount) => token.amount > 0);
 };
 
-const getTxns = async (addr: string) => {
+const getTxns = async (addr: string): Promise<TransactionItem[]> => {
   const signatures = await rpc("getSignaturesForAddress", [addr, { limit: 10 }]);
   return signatures.map((signature: any) => ({
-    sig: signature.signature,
-    time: signature.blockTime,
+    sig: signature.signature as string,
+    time: (signature.blockTime as number | null) ?? null,
     ok: !signature.err,
   }));
 };
@@ -57,11 +73,12 @@ const shortenAddress = (value: string, head = 6, tail = 4) => {
   return `${value.slice(0, head)}...${value.slice(-tail)}`;
 };
 
-export function WalletScreen() {
+export default function WalletScreen() {
+  const router = useRouter();
   const [address, setAddress] = useState("");
   const [balance, setBalance] = useState<number | null>(null);
-  const [tokens, setTokens] = useState<any[]>([]);
-  const [txns, setTxns] = useState<any[]>([]);
+  const [tokens, setTokens] = useState<TokenAccount[]>([]);
+  const [txns, setTxns] = useState<TransactionItem[]>([]);
   const [loading, setLoading] = useState(false);
 
   const searchAddress = async () => {
@@ -97,7 +114,7 @@ export function WalletScreen() {
   const hasResults = balance !== null || tokens.length > 0 || txns.length > 0;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="light-content" />
 
       <ScrollView
@@ -175,12 +192,13 @@ export function WalletScreen() {
 
             <View style={styles.listCard}>
               {tokens.map((token, index) => (
-                <View
+                <TouchableOpacity
                   key={token.mint + index}
                   style={[
                     styles.listRow,
                     index < tokens.length - 1 && styles.listRowBorder,
                   ]}
+                  onPress={() => router.push(`/token/${token.mint}`)}
                 >
                   <View style={styles.tokenLeft}>
                     <View style={styles.tokenAvatar}>
@@ -196,7 +214,7 @@ export function WalletScreen() {
                     </View>
                   </View>
                   <Text style={styles.tokenAmount}>{token.amount}</Text>
-                </View>
+                </TouchableOpacity>
               ))}
             </View>
           </View>
@@ -265,7 +283,7 @@ export function WalletScreen() {
           </View>
         )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
